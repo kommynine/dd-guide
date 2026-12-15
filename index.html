@@ -31,7 +31,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .top a{color:#fff;text-decoration:none;font-weight:700;font-size:17px}
 .top .who{margin-left:auto;font-size:14px;opacity:.9}
 </style>
-<header class="top"><div class="wrap"><a href="#home">대전 발달센터 사업 길잡이</a><span class="who" id="whoLabel"></span></div></header>
+<header class="top"><div class="wrap"><a href="#home">대전 발달센터 사업 길잡이</a><span class="who" id="whoLabel"></span><a id="topLogin" href="#login" style="font-size:14px;font-weight:600;border:1px solid #ffffff88;border-radius:8px;padding:6px 10px;margin-left:8px">직원 로그인</a></div></header>
 
 <!-- HOME -->
 <main id="v-home">
@@ -414,7 +414,7 @@ $('#elist').addEventListener('click',async e=>{const b=e.target.closest('button'
 function renderLogin(){
   $('#lform').hidden=!!me;$('#loggedIn').hidden=!me;
   $('#lwho').textContent=me?`${me}로 로그인했어요. ${isStaff?(isAdmin?'관리자':'센터 직원')+' 권한이 있어요.':'승인된 직원 이메일이 아니라서 직원 메뉴는 보이지 않아요.'}`:'';
-  $('#loginLink').textContent=me?'로그인 정보':'센터 직원 로그인';
+  $('#loginLink').textContent=me?'로그인 정보':'센터 직원 로그인';$('#topLogin').textContent=me?'로그인 정보':'직원 로그인';
 }
 async function refreshStaff(session){
   me=session&&session.user&&session.user.email?session.user.email.toLowerCase():null;isStaff=false;isAdmin=false;
