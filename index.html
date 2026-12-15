@@ -243,7 +243,7 @@ footer{background:var(--soft);padding:24px 0;font-size:14px;color:var(--sub)}
 <div class="wrap vf" style="padding-top:24px;padding-bottom:44px">
 <form id="lform" novalidate><div class="fld"><label for="lemail">이메일</label><input type="text" id="lemail" inputmode="email" autocomplete="email" placeholder="name@koddi.or.kr"><div class="err" id="lErr" hidden></div></div>
 <button class="primary" type="submit">로그인 링크 받기</button><p id="lstate" style="font-size:15px;color:var(--sub)"></p>
-<p style="font-size:14px;color:var(--sub)">메일의 링크는 지금 이 기기, 이 브라우저에서 열어 주세요. 승인되지 않은 이메일은 로그인해도 직원 메뉴가 보이지 않아요.</p></form>
+<p style="font-size:14px;color:var(--sub)">로그인은 이 브라우저에 유지되니 로그아웃하지 않아도 돼요. 메일의 링크는 지금 이 기기, 이 브라우저에서 열어 주세요. 승인되지 않은 이메일은 로그인해도 직원 메뉴가 보이지 않아요.</p></form>
 <div id="loggedIn" hidden><p id="lwho" style="font-size:17px"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="#home" class="primary" style="display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:10px;background:var(--teal);color:#fff;text-decoration:none;font-weight:700">대문으로</a><button id="logout">로그아웃</button></div></div>
 </div></main>
 
@@ -429,7 +429,8 @@ $('#lform').addEventListener('submit',async e=>{e.preventDefault();const v=$('#l
   if(!sb){$('#lstate').textContent='로그인 서버에 연결하지 못했어요.';return}
   $('#lstate').textContent='보내는 중…';
   const {error}=await sb.auth.signInWithOtp({email:v,options:{emailRedirectTo:location.origin+location.pathname}});
-  $('#lstate').textContent=error?'메일을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.':'로그인 링크를 보냈어요. 메일함(스팸함 포함)을 확인해 주세요.';});
+  const rl=error&&(error.status===429||/rate|seconds|security purposes/i.test(error.message||''));
+  $('#lstate').textContent=!error?'로그인 링크를 보냈어요. 메일함(스팸함 포함)을 확인해 주세요.':rl?'메일 발송 한도를 넘었어요. 이미 받은 링크가 있으면 그 링크를 쓰고, 없으면 한 시간쯤 뒤 다시 시도해 주세요.':'메일을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요. ('+(error.message||'')+')';});
 $('#lemail').addEventListener('input',()=>{$('#lErr').hidden=true});
 $('#logout').addEventListener('click',async()=>{await sb.auth.signOut();if(who==='staff'){who='';store.set('who','')}location.hash='home'});
 if(sb){
