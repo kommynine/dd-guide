@@ -239,12 +239,14 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 footer{background:var(--soft);padding:24px 0;font-size:14px;color:var(--sub)}
 </style>
 <main id="v-login" hidden>
-<div class="ph"><div class="wrap"><div class="crumb"><a href="#home">대문</a></div><h1>센터 직원 로그인</h1><p>승인된 이메일을 입력하면 로그인 링크를 메일로 보내 드려요. 비밀번호는 없어요.</p></div></div>
+<div class="ph"><div class="wrap"><div class="crumb"><a href="#home">대문</a></div><h1>센터 직원 로그인</h1><p>비밀번호를 정해 둔 직원은 비밀번호로, 처음이거나 비밀번호가 없으면 메일로 받은 링크로 로그인해요.</p></div></div>
 <div class="wrap vf" style="padding-top:24px;padding-bottom:44px">
-<form id="lform" novalidate><div class="fld"><label for="lemail">이메일</label><input type="text" id="lemail" inputmode="email" autocomplete="email" placeholder="name@koddi.or.kr"><div class="err" id="lErr" hidden></div></div>
-<button class="primary" type="submit">로그인 링크 받기</button><p id="lstate" style="font-size:15px;color:var(--sub)"></p>
+<form id="lform" novalidate><div class="fld"><label for="lemail">이메일</label><input type="text" id="lemail" inputmode="email" autocomplete="username" placeholder="name@koddi.or.kr"><div class="err" id="lErr" hidden></div></div>
+<div class="fld"><label for="lpw">비밀번호 (설정한 경우만)</label><input type="password" id="lpw" autocomplete="current-password" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" type="submit" id="pwBtn">비밀번호로 로그인</button><button type="button" id="linkBtn">비밀번호 없이 로그인 링크 받기</button></div><p id="lstate" style="font-size:15px;color:var(--sub)"></p>
 <p style="font-size:14px;color:var(--sub)">로그인은 이 브라우저에 유지되니 로그아웃하지 않아도 돼요. 메일의 링크는 지금 이 기기, 이 브라우저에서 열어 주세요. 승인되지 않은 이메일은 로그인해도 직원 메뉴가 보이지 않아요.</p></form>
-<div id="loggedIn" hidden><p id="lwho" style="font-size:17px"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="#home" class="primary" style="display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:10px;background:var(--teal);color:#fff;text-decoration:none;font-weight:700">대문으로</a><button id="logout">로그아웃</button></div></div>
+<div id="loggedIn" hidden><p id="lwho" style="font-size:17px"></p>
+<form id="pwform" novalidate style="margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:12px"><div class="fld"><label for="npw">비밀번호 설정·변경</label><input type="password" id="npw" autocomplete="new-password" placeholder="8자 이상" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)"><div class="err" id="pErr" hidden></div></div><button type="submit">비밀번호 저장</button><p id="pstate" style="font-size:14px;color:var(--sub);margin:8px 0 0">비밀번호를 정해 두면 다음부터 메일 없이 이메일과 비밀번호로 바로 로그인해요.</p></form><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="#home" class="primary" style="display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:10px;background:var(--teal);color:#fff;text-decoration:none;font-weight:700">대문으로</a><button id="logout">로그아웃</button></div></div>
 </div></main>
 
 <footer><div class="wrap">대전광역시 발달장애인지원센터 · 사업 길잡이 (2026.12). <a id="loginLink" href="#login">센터 직원 로그인</a><br> 내용은 보건복지부 사업안내와 법령을 바탕으로 정리했고, 노란 표시는 확인이 더 필요한 항목이에요.</div></footer>
@@ -424,13 +426,27 @@ async function refreshStaff(session){
   if(isStaff&&!who){who='staff';store.set('who','staff')}
   renderHome();renderLogin();
 }
-$('#lform').addEventListener('submit',async e=>{e.preventDefault();const v=$('#lemail').value.trim().toLowerCase();const er=$('#lErr');
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){er.textContent='이메일 주소를 확인해 주세요';er.hidden=false;return}
-  if(!sb){$('#lstate').textContent='로그인 서버에 연결하지 못했어요.';return}
+function lcheck(){const v=$('#lemail').value.trim().toLowerCase();const er=$('#lErr');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){er.textContent='이메일 주소를 확인해 주세요';er.hidden=false;return null}
+  if(!sb){$('#lstate').textContent='로그인 서버에 연결하지 못했어요.';return null}return v}
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();const v=lcheck();if(!v)return;const pw=$('#lpw').value;
+  if(!pw){$('#lErr').textContent='비밀번호를 입력하거나, 아래 로그인 링크 받기를 눌러 주세요';$('#lErr').hidden=false;return}
+  $('#lstate').textContent='로그인 중…';
+  const {error}=await sb.auth.signInWithPassword({email:v,password:pw});
+  $('#lstate').textContent=error?'이메일 또는 비밀번호가 맞지 않아요. 비밀번호를 아직 정하지 않았다면 로그인 링크로 들어와 정해 주세요.':'';
+  if(!error){$('#lpw').value='';location.hash='home'}});
+$('#linkBtn').addEventListener('click',async()=>{const v=lcheck();if(!v)return;
   $('#lstate').textContent='보내는 중…';
   const {error}=await sb.auth.signInWithOtp({email:v,options:{emailRedirectTo:location.origin+location.pathname}});
   const rl=error&&(error.status===429||/rate|seconds|security purposes/i.test(error.message||''));
   $('#lstate').textContent=!error?'로그인 링크를 보냈어요. 메일함(스팸함 포함)을 확인해 주세요.':rl?'메일 발송 한도를 넘었어요. 이미 받은 링크가 있으면 그 링크를 쓰고, 없으면 한 시간쯤 뒤 다시 시도해 주세요.':'메일을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요. ('+(error.message||'')+')';});
+$('#pwform').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#npw').value;const er=$('#pErr');
+  if(pw.length<8){er.textContent='8자 이상으로 정해 주세요';er.hidden=false;return}
+  $('#pstate').textContent='저장 중…';
+  const {error}=await sb.auth.updateUser({password:pw});
+  $('#pstate').textContent=error?'저장하지 못했어요. ('+(error.message||'')+')':'비밀번호를 저장했어요. 다음부터 이메일과 비밀번호로 로그인할 수 있어요.';
+  if(!error)$('#npw').value='';});
+$('#npw').addEventListener('input',()=>{$('#pErr').hidden=true});
 $('#lemail').addEventListener('input',()=>{$('#lErr').hidden=true});
 $('#logout').addEventListener('click',async()=>{await sb.auth.signOut();if(who==='staff'){who='';store.set('who','')}location.hash='home'});
 if(sb){
