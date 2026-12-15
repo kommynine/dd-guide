@@ -77,7 +77,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 <h2 id="spTitle">발달센터 직원 전용</h2>
 <p class="lead">승인된 이메일로 로그인한 센터 직원에게만 보이는 메뉴예요. <a href="#login">로그인 정보·로그아웃</a></p>
 <div class="spg">
-<div class="spc"><h3>의견 접수함</h3><p id="inboxState" style="color:var(--sub);font-size:14px;margin:0"></p><div id="inboxList"></div></div>
+<div class="spc" hidden><h3>의견 접수함</h3><p id="inboxState" style="color:var(--sub);font-size:14px;margin:0"></p><div id="inboxList"></div></div>
 <div class="spc"><h3>센터 업무 자료</h3><p style="color:var(--sub);font-size:15px;margin:0">사업별 내부 업무 매뉴얼, 서식, 심의위원회 운영 자료를 넣을 자리예요. 준비 중이에요.</p></div>
 <div class="spc" id="emailAdmin" hidden><h3>승인 이메일 관리</h3><p style="color:var(--sub);font-size:15px;margin:0">여기 등록된 이메일로 접속하면 '발달센터 직원' 메뉴가 보여요.</p>
 <p id="eRegion" style="font-weight:600;margin:10px 0 0"></p><form class="erow" id="eform" novalidate><input id="enew" type="text" inputmode="email" placeholder="name@koddi.or.kr" aria-label="승인할 이메일"><button type="submit">추가</button></form>
@@ -93,7 +93,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 <a href="#day-inst"><b>주간활동 기관 찾기</b><span data-q="day"></span></a>
 <a href="#after-inst"><b>방과후활동 기관 찾기</b><span data-q="after"></span></a>
 <a href="#severe-inst"><b>최중증 통합돌봄 기관</b><span data-q="severe"></span></a>
-<a href="#voice"><b>의견 보내기</b><span>후기·불편·제안을 센터에 비공개로</span></a>
 </div>
 </div></section>
 <style>
@@ -326,7 +325,7 @@ function instTxt(svc){const n=INST.filter(x=>svc.some(v=>x[5].includes(v))).leng
 function renderProg(id){
   const p=P[id];p.id=id;const RR=RG[region]||RG.daejeon;cur=id;$('#instDetail').hidden=true;
   $('#pCrumb').innerHTML='<a href="#home">대문</a> · '+p.crumb;$('#pTitle').textContent=p.title;$('#pDesc').textContent=p.desc;
-  $('#pNav').innerHTML=[['glance','1 한눈에'],['law','2 근거·법령'],['hist','3 변천'],['inst','4 우리 지역 기관']].map(([k,l])=>`<a href="#${id}-${k}">${l}</a>`).join('')+'<a href="#voice">5 의견 보내기</a>';
+  $('#pNav').innerHTML=[['glance','1 한눈에'],['law','2 근거·법령'],['hist','3 변천'],['inst','4 우리 지역 기관']].map(([k,l])=>`<a href="#${id}-${k}">${l}</a>`).join('');
   const isDJ=region==='daejeon';
   $('#pFigs').innerHTML=p.figs.filter(f=>isDJ||!f.join(' ').match(/대전|042-/)).map(([a,b,c])=>`<div class="fig"><small>${loc(a)}</small><b>${loc(b)}</b><span>${c==='{INST}'?instTxt(p.svc||[]):loc(c)}</span></div>`).join('');
   $('#pAbout').innerHTML=p.about.map(x=>`<li>${loc(x)}</li>`).join('');
@@ -394,7 +393,7 @@ $('#ilist').addEventListener('click',e=>{const b=e.target.closest('.inst');if(!b
   const map='https://map.naver.com/p/search/'+encodeURIComponent(x[4].replace(/\(.*$/,'').trim());
   d.innerHTML=`<span class="tag">${esc(x[0])}</span><h3 style="margin-top:8px;font-size:20px">${esc(x[2]||x[1])}</h3>${x[2]?`<p style="margin:4px 0 0;color:var(--sub)">운영: ${esc(x[1])}</p>`:''}
   <dl><dt>전화</dt><dd>${esc(x[3])}</dd><dt>주소</dt><dd>${esc(x[4])}</dd><dt>제공 서비스</dt><dd>${x[5].map(esc).join(', ')}</dd></dl>${(x[6]||{})[cur]?`<div class="ready" style="background:var(--sun-bg);color:var(--warn)">확인 필요: ${esc((x[6]||{})[cur])}</div>`:''}
-  <div class="acts"><a href="${map}">네이버 지도에서 보기</a><a href="#voice" data-to="1" style="background:var(--bg);color:var(--teal);border:1px solid var(--teal)">이 기관에 대한 의견 보내기</a><button id="closeD">닫기</button></div>
+  <div class="acts"><a href="${map}">네이버 지도에서 보기</a><button id="closeD">닫기</button></div>
   ${x[7]?(()=>{const g=x[7],kk=String(g.k).padStart(2,'0'),im=(f,alt,cls)=>`<a href="../gb/${kk}${f}.jpg" title="크게 보기"><img src="../gb/${kk}${f}.jpg" alt="${esc(alt)}" loading="lazy" class="${cls||''}"></a>`;
   return `<div class="gb"><p class="gbi">“${esc(g.intro)}”</p>
   <div class="gph">${['a','b','c','d'].map((f,n)=>`<figure>${im(f,g.cap[n]||'기관 사진')}<figcaption>${esc(g.cap[n]||'')}</figcaption></figure>`).join('')}</div>
@@ -405,7 +404,7 @@ $('#ilist').addEventListener('click',e=>{const b=e.target.closest('.inst');if(!b
   <h4>찾아가는 길</h4>${im('m','약도: '+x[4],'wide')}
   <p class="gbs">출처: 대전광역시 발달장애인 활동서비스 기관 정보 쏙쏙(2024년 4월 기준, 대전광역시발달장애인지원센터 발행). 바뀌었을 수 있으니 기관에 확인해 주세요.</p></div>`})():'<div class="ready">자세한 기관 소개는 준비 중이에요. 기관에 직접 문의해 주세요.</div>'}`;
   d.hidden=false;d.scrollIntoView({block:'start'});$('#closeD').onclick=()=>{d.hidden=true};
-  d.querySelector('[data-to]').onclick=()=>{pendingTarget='inst:'+b.dataset.i};
+  (d.querySelector('[data-to]')||{}).onclick=()=>{pendingTarget='inst:'+b.dataset.i};
 });
 
 const KINDS=['이용 후기','칭찬','불편·불만','제안'];let kind='';let pendingTarget='';
@@ -436,6 +435,7 @@ $('#again').addEventListener('click',()=>{$('#vform').reset();kind='';renderForm
 
 const VIEWS={home:'v-home',prog:'v-prog',voice:'v-voice',login:'v-login',region:'v-region'};
 function route(){
+  if(location.hash==='#voice'){location.hash='home';return}
   if(!region&&!['region','login'].includes(location.hash.slice(1))){back=location.hash.slice(1)||'home';location.hash='region';return}
   const h=location.hash.slice(1)||'home';const [pid,sec]=h.split('-');
   const v=P[pid]?'prog':(VIEWS[h]?h:'home');
@@ -479,7 +479,7 @@ $('#locBtn').addEventListener('click',locate);
 if(!region){back=(location.hash.slice(1)||'home');location.hash='region';setTimeout(locate,300)}
 renderHome();route();loadInst();
 const ST=['접수','검토 중','처리 완료'];let emails=[];
-async function loadInbox(){
+async function loadInbox(){return;
   $('#inboxState').textContent='불러오는 중…';
   const ir=staffRegion||region;const {data,error}=await sb.from('feedback').select('*').eq('region',ir).order('created_at',{ascending:false}).limit(300);
   if(error){$('#inboxState').textContent='접수함을 불러오지 못했어요.';return}
